@@ -173,3 +173,32 @@ footer {
     font-size: 8px;
   }
 }
+
+.scoreboard {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  background: #10291c;
+  border: 1px solid #42643c;
+  border-radius: 12px;
+  padding: 16px 8px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.scoreboard div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.scoreboard span {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: #b7f34a;
+}
+
+.scoreboard strong {
+  font-size: 25px;
+  color: white;
+}
