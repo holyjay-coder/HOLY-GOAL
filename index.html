@@ -1,1 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOLY GOAL | 3D Football Game</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.babylonjs.com/babylon.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">HG</span>
+      <div>
+        <h1>HOLY GOAL</h1>
+        <p>3D FOOTBALL EXPERIENCE</p>
+      </div>
+    </div>
+    <span class="status">PROTOTYPE 001</span>
+  </header>
 
+  <main>
+    <section class="intro">
+      <p class="eyebrow">WELCOME TO THE GAME</p>
+      <h2>Take your shot.</h2>
+      <p>Choose your direction and try to beat the goalkeeper.</p>
+    </section>
+
+    <section class="game-area">
+      <div id="loading">Loading your 3D stadium...</div>
+      <canvas id="gameCanvas"></canvas>
+    </section>
+
+    <section class="controls">
+      <h3>Choose your shot</h3>
+      <div class="shot-buttons">
+        <button onclick="shoot('left')">LEFT</button>
+        <button onclick="shoot('center')">CENTER</button>
+        <button onclick="shoot('right')">RIGHT</button>
+      </div>
+      <p id="message">Ready? Choose a direction to shoot.</p>
+      <button class="reset-button" onclick="resetGame()">PLAY AGAIN</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>HOLY TECH © 2027 · HOLY GOAL</p>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
