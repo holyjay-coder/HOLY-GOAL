@@ -6,18 +6,22 @@ let scene;
 let ball;
 let goalkeeper;
 let shooting = false;
-let shotStart = 0;
-let shotDuration = 1100;
-let startPosition;
-let targetPosition;
-let keeperStart;
-let keeperTarget;
-let shotDirection = "";
 
-function createMaterial(name, color) {
-  const material = new BABYLON.StandardMaterial(name, scene);
-  material.diffuseColor = color;
-  return material;
+let goals = 0;
+let saves = 0;
+let attempt = 1;
+let gameOver = false;
+
+const lanes = {
+  left: -2.5,
+  center: 0,
+  right: 2.5
+};
+
+function material(name, color) {
+  const mat = new BABYLON.StandardMaterial(name, scene);
+  mat.diffuseColor = color;
+  return mat;
 }
 
 function createGame() {
@@ -27,15 +31,15 @@ function createGame() {
   const camera = new BABYLON.ArcRotateCamera(
     "camera",
     -Math.PI / 2,
-    1.18,
+    1.15,
     19,
-    new BABYLON.Vector3(0, 1.5, 5),
+    new BABYLON.Vector3(0, 1.3, 5),
     scene
   );
 
   camera.attachControl(canvas, true);
   camera.lowerRadiusLimit = 15;
-  camera.upperRadiusLimit = 24;
+  camera.upperRadiusLimit = 22;
   camera.lowerBetaLimit = 0.9;
   camera.upperBetaLimit = 1.35;
 
@@ -44,26 +48,26 @@ function createGame() {
     new BABYLON.Vector3(0, 1, 0),
     scene
   );
-  light.intensity = 0.95;
+  light.intensity = 1;
 
-  const grass = createMaterial(
+  const grass = material(
     "grass",
-    new BABYLON.Color3(0.10, 0.38, 0.16)
+    new BABYLON.Color3(0.08, 0.34, 0.14)
   );
 
-  const white = createMaterial(
+  const white = material(
     "white",
     new BABYLON.Color3(1, 1, 1)
   );
 
-  const dark = createMaterial(
-    "dark",
-    new BABYLON.Color3(0.08, 0.12, 0.10)
+  const dark = material(
+    "keeperKit",
+    new BABYLON.Color3(0.035, 0.045, 0.04)
   );
 
-  const goalMaterial = createMaterial(
-    "goal",
-    new BABYLON.Color3(0.85, 0.90, 0.88)
+  const skin = material(
+    "skin",
+    new BABYLON.Color3(0.65, 0.38, 0.23)
   );
 
   const pitch = BABYLON.MeshBuilder.CreateGround(
@@ -73,77 +77,86 @@ function createGame() {
   );
   pitch.material = grass;
 
-  // Pitch markings
-  function line(name, x1, z1, x2, z2) {
+  function line(name, points) {
     const mesh = BABYLON.MeshBuilder.CreateLines(name, {
-      points: [
-        new BABYLON.Vector3(x1, 0.03, z1),
-        new BABYLON.Vector3(x2, 0.03, z2)
-      ]
+      points: points.map(p =>
+        new BABYLON.Vector3(p[0], 0.04, p[1])
+      )
     }, scene);
+
     mesh.color = BABYLON.Color3.White();
   }
 
-  line("goalLine", -11, 12, 11, 12);
-  line("leftBox", -6, 12, -6, 5);
-  line("rightBox", 6, 12, 6, 5);
-  line("boxFront", -6, 5, 6, 5);
+  line("goalLine", [[-11,12],[11,12]]);
+  line("boxLeft", [[-6,12],[-6,5]]);
+  line("boxRight", [[6,12],[6,5]]);
+  line("boxFront", [[-6,5],[6,5]]);
 
-  // Goal posts and crossbar
-  const postLeft = BABYLON.MeshBuilder.CreateBox(
-    "leftPost",
-    { width: 0.18, height: 2.5, depth: 0.18 },
-    scene
-  );
-  postLeft.position.set(-3.66, 1.25, 12);
-
-  const postRight = postLeft.clone("rightPost");
-  postRight.position.x = 3.66;
-
-  const crossbar = BABYLON.MeshBuilder.CreateBox(
-    "crossbar",
-    { width: 7.5, height: 0.18, depth: 0.18 },
-    scene
-  );
-  crossbar.position.set(0, 2.5, 12);
-
-  postLeft.material = goalMaterial;
-  postRight.material = goalMaterial;
-  crossbar.material = goalMaterial;
-
-  // Net
-  for (let x = -3.5; x <= 3.5; x += 0.7) {
-    const netLine = BABYLON.MeshBuilder.CreateLines("net", {
-      points: [
-        new BABYLON.Vector3(x, 0.1, 12.1),
-        new BABYLON.Vector3(x, 2.4, 12.1)
-      ]
+  // Goal posts
+  function goalPost(name, x, y, z, w, h, d) {
+    const post = BABYLON.MeshBuilder.CreateBox(name, {
+      width: w,
+      height: h,
+      depth: d
     }, scene);
-    netLine.color = BABYLON.Color3.White();
+
+    post.position.set(x,y,z);
+    post.material = white;
+    return post;
   }
 
-  // Goalkeeper body
-  goalkeeper = BABYLON.MeshBuilder.CreateCapsule(
-    "goalkeeper",
-    { height: 1.8, radius: 0.42 },
+  goalPost("leftPost",-3.66,1.25,12,0.18,2.5,0.18);
+  goalPost("rightPost",3.66,1.25,12,0.18,2.5,0.18);
+  goalPost("crossbar",0,2.5,12,7.5,0.18,0.18);
+
+  // Goal net
+  for (let x = -3.5; x <= 3.5; x += 0.7) {
+    BABYLON.MeshBuilder.CreateLines("net", {
+      points: [
+        new BABYLON.Vector3(x,0.1,12.1),
+        new BABYLON.Vector3(x,2.4,12.1)
+      ]
+    }, scene).color = BABYLON.Color3.White();
+  }
+
+  // Goalkeeper group
+  goalkeeper = new BABYLON.TransformNode("goalkeeper", scene);
+
+  const body = BABYLON.MeshBuilder.CreateCapsule(
+    "keeperBody",
+    { height: 1.65, radius: 0.38 },
     scene
   );
-  goalkeeper.position.set(0, 1, 10.8);
-  goalkeeper.material = dark;
+  body.parent = goalkeeper;
+  body.position.y = 0.95;
+  body.material = dark;
 
-  // Goalkeeper head
   const head = BABYLON.MeshBuilder.CreateSphere(
     "keeperHead",
-    { diameter: 0.55 },
+    { diameter: 0.5 },
     scene
   );
-  head.position.set(0, 2.05, 10.8);
-  head.material = createMaterial(
-    "keeperSkin",
-    new BABYLON.Color3(0.75, 0.48, 0.30)
-  );
+  head.parent = goalkeeper;
+  head.position.y = 1.95;
+  head.material = skin;
 
-  goalkeeper.metadata = { head: head };
+  // Arms
+  const armLeft = BABYLON.MeshBuilder.CreateCapsule(
+    "leftArm",
+    { height: 0.95, radius: 0.13 },
+    scene
+  );
+  armLeft.parent = goalkeeper;
+  armLeft.position.set(-0.48,1.1,0);
+  armLeft.rotation.z = -0.5;
+  armLeft.material = dark;
+
+  const armRight = armLeft.clone("rightArm");
+  armRight.parent = goalkeeper;
+  armRight.position.x = 0.48;
+  armRight.rotation.z = 0.5;
+
+  goalkeeper.position.set(0,0,10.8);
 
   // Football
   ball = BABYLON.MeshBuilder.CreateSphere(
@@ -152,130 +165,174 @@ function createGame() {
     scene
   );
 
-  ball.position.set(0, 0.23, 0);
-  ball.material = createMaterial(
-    "ballMaterial",
-    new BABYLON.Color3(1, 1, 1)
-  );
+  ball.position.set(0,0.23,0);
+  ball.material = white;
 
-  // Ball markings
   const patch = BABYLON.MeshBuilder.CreateSphere(
     "ballPatch",
-    { diameter: 0.16 },
+    { diameter: 0.15 },
     scene
   );
   patch.parent = ball;
-  patch.position.set(0.12, 0.08, -0.15);
+  patch.position.set(0.12,0.08,-0.15);
   patch.material = dark;
 
   return scene;
 }
 
+function updateScoreboard() {
+  document.getElementById("goals").textContent = goals;
+  document.getElementById("saves").textContent = saves;
+  document.getElementById("attempt").textContent =
+    gameOver ? "FINISHED" : attempt + " / 5";
+}
+
 function shoot(direction) {
-  if (shooting) return;
+  if (shooting || gameOver) return;
 
   shooting = true;
-  shotDirection = direction;
-  shotStart = performance.now();
 
-  startPosition = ball.position.clone();
+  document.getElementById("message").textContent =
+    "The goalkeeper is preparing...";
 
-  const x = direction === "left" ? -2.7 :
-            direction === "right" ? 2.7 : 0;
+  const shotX = lanes[direction];
 
-  targetPosition = new BABYLON.Vector3(x, 1.25, 11.7);
-
-  keeperStart = goalkeeper.position.clone();
-
-  const keeperX = [-2.7, 0, 2.7][
+  // Goalkeeper chooses a direction
+  const keeperDirection = ["left","center","right"][
     Math.floor(Math.random() * 3)
   ];
 
-  keeperTarget = new BABYLON.Vector3(
-    keeperX,
-    1,
-    10.8
-  );
+  const keeperX = lanes[keeperDirection];
+
+  const saved = direction === keeperDirection;
+
+  const start = performance.now();
+  const duration = 1150;
+
+  const startBall = ball.position.clone();
+  const startKeeper = goalkeeper.position.clone();
+
+  const startRotation = goalkeeper.rotation.z;
+  const diveRotation =
+    keeperDirection === "left" ? -1.05 :
+    keeperDirection === "right" ? 1.05 : 0;
+
+  const keeperEndX = keeperX * 0.85;
 
   document.getElementById("message").textContent =
-    "The shot is away!";
+    "SHOT! Can the goalkeeper save it?";
 
-  animateShot();
-}
+  function animate() {
+    const progress = Math.min(
+      (performance.now() - start) / duration,
+      1
+    );
 
-function animateShot() {
-  const elapsed = performance.now() - shotStart;
-  const progress = Math.min(elapsed / shotDuration, 1);
+    const eased = 1 - Math.pow(1-progress,3);
 
-  const eased = 1 - Math.pow(1 - progress, 2);
+    ball.position.x = startBall.x +
+      (shotX-startBall.x)*eased;
 
-  ball.position.x =
-    startPosition.x +
-    (targetPosition.x - startPosition.x) * eased;
+    ball.position.z = startBall.z +
+      (11.7-startBall.z)*eased;
 
-  ball.position.z =
-    startPosition.z +
-    (targetPosition.z - startPosition.z) * eased;
+    ball.position.y = 0.23 +
+      progress * 1.1 +
+      Math.sin(progress*Math.PI)*1.2;
 
-  ball.position.y =
-  0.23 +
-  (1.25 - 0.23) * progress +
-  Math.sin(progress * Math.PI) * 1.4;
+    ball.rotation.x += 0.18;
+    ball.rotation.z += 0.12;
 
-  ball.rotation.x += 0.15;
-  ball.rotation.z += 0.08;
+    goalkeeper.position.x =
+      startKeeper.x + (keeperEndX-startKeeper.x)*eased;
 
-  goalkeeper.position.x =
-    keeperStart.x +
-    (keeperTarget.x - keeperStart.x) * eased;
+    goalkeeper.position.y =
+      Math.sin(progress*Math.PI)*0.45;
 
-  goalkeeper.metadata.head.position.x =
-    goalkeeper.position.x;
+    goalkeeper.rotation.z =
+      startRotation + (diveRotation-startRotation)*eased;
 
-  if (progress < 1) {
-    requestAnimationFrame(animateShot);
-  } else {
-    finishShot();
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      finishShot(saved);
+    }
   }
+
+  requestAnimationFrame(animate);
 }
 
-function finishShot() {
-  const saved = Math.abs(
-    targetPosition.x - keeperTarget.x
-  ) < 1.1;
+function finishShot(saved) {
+  shooting = false;
 
   if (saved) {
+    saves++;
     document.getElementById("message").textContent =
-      "SAVED! The goalkeeper stopped your shot.";
+      "SAVED! Incredible goalkeeping!";
   } else {
+    goals++;
     document.getElementById("message").textContent =
-      "GOOOAL! What a finish!";
+      "GOOOAL! Brilliant finish!";
   }
+
+  updateScoreboard();
+
+  if (attempt === 5) {
+    gameOver = true;
+
+    document.getElementById("message").textContent +=
+      " FINAL SCORE: " + goals + " goals from 5 shots.";
+
+    document.getElementById("attempt").textContent =
+      "FINISHED";
+    return;
+  }
+
+  attempt++;
+
+  setTimeout(() => {
+    if (!gameOver) {
+      ball.position.set(0,0.23,0);
+      ball.rotation.set(0,0,0);
+
+      goalkeeper.position.set(0,0,10.8);
+      goalkeeper.rotation.set(0,0,0);
+
+      updateScoreboard();
+
+      document.getElementById("message").textContent =
+        "Next penalty! Choose your direction.";
+    }
+  }, 900);
 }
 
 function resetGame() {
-  if (!ball || !goalkeeper) return;
-
+  goals = 0;
+  saves = 0;
+  attempt = 1;
+  gameOver = false;
   shooting = false;
 
-  ball.position.set(0, 0.23, 0);
-  ball.rotation.set(0, 0, 0);
+  ball.position.set(0,0.23,0);
+  ball.rotation.set(0,0,0);
 
-  goalkeeper.position.set(0, 1, 10.8);
-  goalkeeper.metadata.head.position.set(0, 2.05, 10.8);
+  goalkeeper.position.set(0,0,10.8);
+  goalkeeper.rotation.set(0,0,0);
+
+  updateScoreboard();
 
   document.getElementById("message").textContent =
-    "Ready? Choose a direction to shoot.";
+    "New match! Take your first penalty.";
 }
 
 createGame();
 
-engine.runRenderLoop(function () {
+updateScoreboard();
+
+engine.runRenderLoop(() => {
   scene.render();
 });
 
-window.addEventListener("resize", function () {
+window.addEventListener("resize", () => {
   engine.resize();
 });
-
-document.getElementById("loading").style.display = "none";
