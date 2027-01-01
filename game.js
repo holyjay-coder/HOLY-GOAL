@@ -332,13 +332,16 @@ const numberTexture = new BABYLON.DynamicTexture(
 
 numberTexture.drawText(
   "10",
-  null,
-  190,
-  "bold 180px Arial",
+  0,
+  180,
+  "bold 145px Arial",
   "white",
   "transparent",
   true
 );
+
+// Correct the number's horizontal orientation
+numberTexture.uScale = -1;
 
 const numberMaterial = new BABYLON.StandardMaterial(
   "playerNumberMaterial",
