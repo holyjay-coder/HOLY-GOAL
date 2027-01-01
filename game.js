@@ -262,47 +262,57 @@ function shoot(direction) {
   requestAnimationFrame(animate);
 }
 
+
+function updateScoreboard() {
+  const completedShots = goals + saves;
+
+  document.getElementById("goals").textContent = goals;
+  document.getElementById("saves").textContent = saves;
+
+  document.getElementById("attempt").textContent =
+    gameOver ? "FINISHED" : `${completedShots + 1} / 5`;
+}
+
 function finishShot(saved) {
   shooting = false;
 
   if (saved) {
     saves++;
+
     document.getElementById("message").textContent =
       "SAVED! Incredible goalkeeping!";
   } else {
     goals++;
+
     document.getElementById("message").textContent =
       "GOOOAL! Brilliant finish!";
   }
 
-  updateScoreboard();
+  const completedShots = goals + saves;
 
-  if (attempt === 5) {
+  if (completedShots >= 5) {
     gameOver = true;
+    updateScoreboard();
 
-    document.getElementById("message").textContent +=
-      " FINAL SCORE: " + goals + " goals from 5 shots.";
+    document.getElementById("message").textContent =
+      "FULL TIME! You scored " + goals +
+      " goals and the goalkeeper made " + saves +
+      " saves from 5 penalties.";
 
-    document.getElementById("attempt").textContent =
-      "FINISHED";
     return;
   }
 
-  attempt++;
+  updateScoreboard();
 
   setTimeout(() => {
-    if (!gameOver) {
-      ball.position.set(0,0.23,0);
-      ball.rotation.set(0,0,0);
+    ball.position.set(0, 0.23, 0);
+    ball.rotation.set(0, 0, 0);
 
-      goalkeeper.position.set(0,0,10.8);
-      goalkeeper.rotation.set(0,0,0);
+    goalkeeper.position.set(0, 0, 10.8);
+    goalkeeper.rotation.set(0, 0, 0);
 
-      updateScoreboard();
-
-      document.getElementById("message").textContent =
-        "Next penalty! Choose your direction.";
-    }
+    document.getElementById("message").textContent =
+      "Next penalty! Choose your direction.";
   }, 900);
 }
 
@@ -313,17 +323,18 @@ function resetGame() {
   gameOver = false;
   shooting = false;
 
-  ball.position.set(0,0.23,0);
-  ball.rotation.set(0,0,0);
+  ball.position.set(0, 0.23, 0);
+  ball.rotation.set(0, 0, 0);
 
-  goalkeeper.position.set(0,0,10.8);
-  goalkeeper.rotation.set(0,0,0);
+  goalkeeper.position.set(0, 0, 10.8);
+  goalkeeper.rotation.set(0, 0, 0);
 
   updateScoreboard();
 
   document.getElementById("message").textContent =
     "New match! Take your first penalty.";
 }
+
 
 createGame();
 
