@@ -342,6 +342,9 @@ numberTexture.drawText(
 
 // Correct the number's horizontal orientation
 numberTexture.uScale = -1;
+numberTexture.uOffset = 1;
+numberTexture.vScale = 1;
+numberTexture.vOffset = 0;
 
 const numberMaterial = new BABYLON.StandardMaterial(
   "playerNumberMaterial",
