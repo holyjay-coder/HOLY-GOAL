@@ -179,6 +179,102 @@ function createGame() {
   patch.position.set(0.12,0.08,-0.15);
   patch.material = dark;
 
+  
+  // HOLY GOAL PENALTY TAKER
+  kicker = new BABYLON.TransformNode("penaltyTaker", scene);
+
+  const playerKit = material(
+    "playerKit",
+    new BABYLON.Color3(0.08, 0.18, 0.75)
+  );
+
+  const playerSkin = material(
+    "playerSkin",
+    new BABYLON.Color3(0.55, 0.32, 0.20)
+  );
+
+  const boots = material(
+    "playerBoots",
+    new BABYLON.Color3(0.03, 0.03, 0.03)
+  );
+
+  // Body
+  const playerBody = BABYLON.MeshBuilder.CreateCapsule(
+    "playerBody",
+    { height: 1.5, radius: 0.34 },
+    scene
+  );
+  playerBody.parent = kicker;
+  playerBody.position.y = 1.15;
+  playerBody.material = playerKit;
+
+  // Head
+  const playerHead = BABYLON.MeshBuilder.CreateSphere(
+    "playerHead",
+    { diameter: 0.48 },
+    scene
+  );
+  playerHead.parent = kicker;
+  playerHead.position.y = 2.05;
+  playerHead.material = playerSkin;
+
+  // Support leg
+  const supportLeg = BABYLON.MeshBuilder.CreateCapsule(
+    "supportLeg",
+    { height: 0.95, radius: 0.15 },
+    scene
+  );
+  supportLeg.parent = kicker;
+  supportLeg.position.set(-0.2, 0.38, 0);
+  supportLeg.material = playerKit;
+
+  // Kicking leg pivot
+  kickingLeg = new BABYLON.TransformNode(
+    "kickingLeg",
+    scene
+  );
+  kickingLeg.parent = kicker;
+  kickingLeg.position.set(0.2, 0.75, 0);
+
+  const legMesh = BABYLON.MeshBuilder.CreateCapsule(
+    "kickingLegMesh",
+    { height: 0.95, radius: 0.15 },
+    scene
+  );
+  legMesh.parent = kickingLeg;
+  legMesh.position.y = -0.43;
+  legMesh.material = playerKit;
+
+  // Football boots
+  const boot = BABYLON.MeshBuilder.CreateBox(
+    "footballBoot",
+    { width: 0.28, height: 0.16, depth: 0.42 },
+    scene
+  );
+  boot.parent = kickingLeg;
+  boot.position.set(0, -0.87, 0.08);
+  boot.material = boots;
+
+  // Arms
+  const arm = BABYLON.MeshBuilder.CreateCapsule(
+    "playerArm",
+    { height: 0.85, radius: 0.11 },
+    scene
+  );
+  arm.parent = kicker;
+  arm.position.set(-0.43, 1.25, 0);
+  arm.rotation.z = -0.35;
+  arm.material = playerKit;
+
+  const otherArm = arm.clone("otherArm");
+  otherArm.parent = kicker;
+  otherArm.position.x = 0.43;
+  otherArm.rotation.z = 0.35;
+
+  // Position behind the football
+  kicker.position.set(0, 0, -2.5);
+
+
   return scene;
 }
 
@@ -193,6 +289,26 @@ function shoot(direction) {
   if (shooting || gameOver) return;
 
   shooting = true;
+  // Animate the penalty taker's kicking leg
+const kickStart = performance.now();
+
+function animatePlayerKick() {
+  const progress = Math.min(
+    (performance.now() - kickStart) / 450,
+    1
+  );
+
+  kickingLeg.rotation.x =
+    -0.95 * Math.sin(progress * Math.PI);
+
+  if (progress < 1) {
+    requestAnimationFrame(animatePlayerKick);
+  } else {
+    kickingLeg.rotation.x = 0;
+  }
+}
+
+animatePlayerKick();
 
   document.getElementById("message").textContent =
     "The goalkeeper is preparing...";
@@ -309,6 +425,7 @@ function finishShot(saved) {
   setTimeout(() => {
     ball.position.set(0, 0.23, 0);
     ball.rotation.set(0, 0, 0);
+    kickingLeg.rotation.x = 0;
 
     goalkeeper.position.set(0, 0, 10.8);
     goalkeeper.rotation.set(0, 0, 0);
@@ -330,6 +447,7 @@ function resetGame() {
 
   goalkeeper.position.set(0, 0, 10.8);
   goalkeeper.rotation.set(0, 0, 0);
+  kickingLeg.rotation.x = 0;
 
   updateScoreboard();
 
