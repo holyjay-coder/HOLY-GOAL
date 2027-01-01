@@ -378,6 +378,21 @@ for (const side of [-1, 1]) {
   stripe.material = shoulderStripeMaterial;
 }
 
+  
+// Professional side details on football shorts
+for (const side of [-1, 1]) {
+  const shortsStripe = BABYLON.MeshBuilder.CreateBox(
+    "shortsStripe",
+    { width: 0.035, height: 0.25, depth: 0.035 },
+    scene
+  );
+
+  shortsStripe.parent = kicker;
+  shortsStripe.position.set(side * 0.365, 0.65, -0.02);
+  shortsStripe.material = shoulderStripeMaterial;
+}
+
+
 
   // Position behind the football
   kicker.position.set(0, 0, -2.5);
