@@ -5,6 +5,8 @@ const engine = new BABYLON.Engine(canvas, true);
 let scene;
 let ball;
 let goalkeeper;
+let kicker;
+let kickingLeg;
 let shooting = false;
 
 let goals = 0;
