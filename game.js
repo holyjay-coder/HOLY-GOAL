@@ -321,6 +321,63 @@ kickingSock.material = socksMaterial;
   otherArm.parent = kicker;
   otherArm.position.x = 0.43;
   otherArm.rotation.z = 0.35;
+  
+// Professional shirt number on the player's back
+const numberTexture = new BABYLON.DynamicTexture(
+  "playerNumberTexture",
+  { width: 256, height: 256 },
+  scene,
+  false
+);
+
+numberTexture.drawText(
+  "10",
+  null,
+  190,
+  "bold 180px Arial",
+  "white",
+  "transparent",
+  true
+);
+
+const numberMaterial = new BABYLON.StandardMaterial(
+  "playerNumberMaterial",
+  scene
+);
+
+numberMaterial.diffuseTexture = numberTexture;
+numberMaterial.emissiveColor = new BABYLON.Color3(1, 1, 1);
+numberMaterial.backFaceCulling = false;
+
+const shirtNumber = BABYLON.MeshBuilder.CreatePlane(
+  "shirtNumber",
+  { width: 0.48, height: 0.48 },
+  scene
+);
+
+shirtNumber.parent = kicker;
+shirtNumber.position.set(0, 1.3, -0.355);
+shirtNumber.rotation.y = Math.PI;
+shirtNumber.material = numberMaterial;
+
+// White shoulder details
+const shoulderStripeMaterial = material(
+  "shoulderStripeMaterial",
+  new BABYLON.Color3(0.95, 0.95, 1)
+);
+
+for (const side of [-1, 1]) {
+  const stripe = BABYLON.MeshBuilder.CreateBox(
+    "shoulderStripe",
+    { width: 0.07, height: 0.34, depth: 0.025 },
+    scene
+  );
+
+  stripe.parent = kicker;
+  stripe.position.set(side * 0.23, 1.65, -0.29);
+  stripe.material = shoulderStripeMaterial;
+}
+
 
   // Position behind the football
   kicker.position.set(0, 0, -2.5);
