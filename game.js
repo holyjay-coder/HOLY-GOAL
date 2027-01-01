@@ -197,6 +197,16 @@ function createGame() {
     "playerBoots",
     new BABYLON.Color3(0.03, 0.03, 0.03)
   );
+  // Professional football kit materials
+const shortsMaterial = material(
+  "playerShorts",
+  new BABYLON.Color3(0.03, 0.08, 0.45)
+);
+
+const socksMaterial = material(
+  "playerSocks",
+  new BABYLON.Color3(0.92, 0.94, 1)
+);
 
   // Body
   const playerBody = BABYLON.MeshBuilder.CreateCapsule(
@@ -207,6 +217,20 @@ function createGame() {
   playerBody.parent = kicker;
   playerBody.position.y = 1.15;
   playerBody.material = playerKit;
+  // Football shorts
+const shorts = BABYLON.MeshBuilder.CreateBox(
+  "footballShorts",
+  {
+    width: 0.72,
+    height: 0.42,
+    depth: 0.42
+  },
+  scene
+);
+
+shorts.parent = kicker;
+shorts.position.set(0, 0.65, 0);
+shorts.material = shortsMaterial;
 
   // Head
   const playerHead = BABYLON.MeshBuilder.CreateSphere(
@@ -227,6 +251,19 @@ function createGame() {
   supportLeg.parent = kicker;
   supportLeg.position.set(-0.2, 0.38, 0);
   supportLeg.material = playerKit;
+  // White sock on supporting leg
+const supportSock = BABYLON.MeshBuilder.CreateCapsule(
+  "supportSock",
+  {
+    height: 0.48,
+    radius: 0.155
+  },
+  scene
+);
+
+supportSock.parent = kicker;
+supportSock.position.set(-0.2, 0.12, 0);
+supportSock.material = socksMaterial;
 
   // Kicking leg pivot
   kickingLeg = new BABYLON.TransformNode(
@@ -244,6 +281,19 @@ function createGame() {
   legMesh.parent = kickingLeg;
   legMesh.position.y = -0.43;
   legMesh.material = playerKit;
+  // White sock on kicking leg
+const kickingSock = BABYLON.MeshBuilder.CreateCapsule(
+  "kickingSock",
+  {
+    height: 0.42,
+    radius: 0.155
+  },
+  scene
+);
+
+kickingSock.parent = kickingLeg;
+kickingSock.position.set(0, -0.68, 0);
+kickingSock.material = socksMaterial;
 
   // Football boots
   const boot = BABYLON.MeshBuilder.CreateBox(
