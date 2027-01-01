@@ -335,8 +335,9 @@ function resetGame() {
     "New match! Take your first penalty.";
 }
 
-
 createGame();
+
+document.getElementById("loading").style.display = "none";
 
 updateScoreboard();
 
