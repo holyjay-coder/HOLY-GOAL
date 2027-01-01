@@ -218,8 +218,9 @@ function animateShot() {
     (targetPosition.z - startPosition.z) * eased;
 
   ball.position.y =
-    0.23 +
-    Math.sin(progress * Math.PI) * 2.1;
+  0.23 +
+  (1.25 - 0.23) * progress +
+  Math.sin(progress * Math.PI) * 1.4;
 
   ball.rotation.x += 0.15;
   ball.rotation.z += 0.08;
