@@ -39,7 +39,8 @@ function createGame() {
     scene
   );
 
-  camera.attachControl(canvas, true);
+  // Fixed professional penalty camera
+  camera.detachControl();
   camera.lowerRadiusLimit = 15;
   camera.upperRadiusLimit = 22;
   camera.lowerBetaLimit = 0.9;
